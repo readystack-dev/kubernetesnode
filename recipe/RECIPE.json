@@ -1,0 +1,396 @@
+{
+ "schema": "readystack.recipe.v1",
+ "slug": "kubernetesnode",
+ "tag": "v1.36.6-CE-scratch-r3",
+ "tarball": "ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r3.tar.gz",
+ "tarball_sha256": "e7f84bcd783f2809566639c44a46fbc1b0fe134b38c048f3d516bb9ce5ed5035",
+ "kit_root": "v1.36.6-CE-scratch-r3",
+ "generated_at": "2026-11-17T21:33:49Z",
+ "generator": "KitForge release/recipe_publish.py",
+ "dockerfile": "Dockerfile.offline.pinned",
+ "build_script": "BUILD_OFFLINE.sh",
+ "preview_lines": 24,
+ "pins": {
+  "upstream": {
+   "repo": "https://github.com/kubernetes/kubernetes",
+   "ref": "v1.36.6",
+   "commit": "1b2171b110bb2a2542e1322035c6583ec86eb976",
+   "url": "https://github.com/kubernetes/kubernetes/tree/1b2171b110bb2a2542e1322035c6583ec86eb976",
+   "from": "docs/provenance/BUILD_RECIPE.json"
+  },
+  "components": [
+   {
+    "repo": "https://github.com/containerd/containerd",
+    "ref": "v2.3.7",
+    "commit": "6f589cf13dc01a5b493911355427e05b2ff005d7",
+    "url": "https://github.com/containerd/containerd/tree/6f589cf13dc01a5b493911355427e05b2ff005d7",
+    "from": "docs/provenance/BUILD_RECIPE.json"
+   },
+   {
+    "repo": "https://github.com/opencontainers/runc",
+    "ref": "v1.5.2",
+    "commit": "29dd3dc2b13b4123162e5fe132504bb4b15569f1",
+    "url": "https://github.com/opencontainers/runc/tree/29dd3dc2b13b4123162e5fe132504bb4b15569f1",
+    "from": "docs/provenance/BUILD_RECIPE.json"
+   },
+   {
+    "repo": "https://github.com/seccomp/libseccomp",
+    "ref": "v2.6.1",
+    "url": "https://github.com/seccomp/libseccomp",
+    "from": "docs/provenance/BUILD_RECIPE.json"
+   },
+   {
+    "repo": "https://sourceware.org/git/glibc.git",
+    "ref": "2.36",
+    "name": "glibc",
+    "url": "https://sourceware.org/git/glibc",
+    "from": "docs/provenance/BUILD_RECIPE.json"
+   },
+   {
+    "repo": "https://github.com/containernetworking/plugins",
+    "ref": "v1.9.1",
+    "commit": "adc3e6b5b581638afbd194cf2e9319ecbb0151a1",
+    "url": "https://github.com/containernetworking/plugins/tree/adc3e6b5b581638afbd194cf2e9319ecbb0151a1",
+    "from": "docs/provenance/BUILD_RECIPE.json"
+   },
+   {
+    "repo": "https://github.com/kubernetes-sigs/cri-tools",
+    "ref": "v1.36.0",
+    "commit": "88d8ad9d40f82726fda53c2d271e6172b4c619c9",
+    "url": "https://github.com/kubernetes-sigs/cri-tools/tree/88d8ad9d40f82726fda53c2d271e6172b4c619c9",
+    "from": "docs/provenance/BUILD_RECIPE.json"
+   },
+   {
+    "repo": "https://github.com/kubernetes/release",
+    "ref": "master",
+    "commit": "39b0d3dbd9a063e6fc2e26b819de566a1d33b72d",
+    "url": "https://github.com/kubernetes/release/tree/39b0d3dbd9a063e6fc2e26b819de566a1d33b72d",
+    "from": "docs/provenance/BUILD_RECIPE.json"
+   }
+  ],
+  "fetches": [
+   {
+    "kind": "git",
+    "url": "https://github.com/kubernetes/kubernetes.git",
+    "ref": "v1.36.6"
+   },
+   {
+    "kind": "git",
+    "url": "https://github.com/containerd/containerd.git",
+    "ref": "v2.3.7"
+   },
+   {
+    "kind": "git",
+    "url": "https://github.com/opencontainers/runc.git",
+    "ref": "v1.5.2"
+   },
+   {
+    "kind": "git",
+    "url": "https://github.com/containernetworking/plugins.git",
+    "ref": "v1.9.1"
+   },
+   {
+    "kind": "git",
+    "url": "https://github.com/kubernetes-sigs/cri-tools.git",
+    "ref": "v1.36.0"
+   },
+   {
+    "kind": "http",
+    "url": "https://github.com/kubernetes/release.git"
+   },
+   {
+    "kind": "http",
+    "url": "https://github.com/kubernetes/release"
+   }
+  ],
+  "bases": [
+   {
+    "ref": "golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0",
+    "image": "golang:1.26.11-bookworm",
+    "digest": "sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0"
+   }
+  ],
+  "toolchain": {
+   "buildkit": "moby/buildkit:v0.31.2",
+   "buildkit_image_digest": "sha256:e0e67ea9c4bb07bdef683e29f70f3b623d1eb9c82274a9ec04e6bb0511449fb0",
+   "builder_images": [
+    "golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0"
+   ]
+  },
+  "build_method": "source-rebuild-go",
+  "source_date_epoch": 1794726165,
+  "source_date_epoch_utc": "2026-11-15T07:02:45Z",
+  "target": {
+   "image_manifest_digest": "sha256:065e7cccc0f87c9a7b957151a66c185ab45e10dcd639fb864496b71b01db49ad",
+   "config_digest": "sha256:1d8e42e585ca53d897e97506fe47b01d6d9f6fb5ec3ed9e0def7ea8fee649f1a",
+   "image": "readystack/kubernetesnode:v1.36.6-CE-scratch-r3"
+  },
+  "checksummed_files": 71172
+ },
+ "files": [
+  {
+   "path": "BASES.tsv",
+   "size": 143,
+   "sha256": "72be6423375f87cc01043846c592a907b68dd6adc6220be3602a3280bdf49700",
+   "lines": 1,
+   "public": "full"
+  },
+  {
+   "path": "BUILD_OFFLINE.sh",
+   "size": 8856,
+   "sha256": "6ab4f08a6ec775b32d854f03413b30ecfe555ddba78cf0de956235f5a2a39542",
+   "lines": 162,
+   "public": "preview",
+   "preview_lines": 24
+  },
+  {
+   "path": "BUILD_TARBALL.sh",
+   "size": 3095,
+   "sha256": "6d50ea66987d2cc15fb8fa1462fe95b4a42db51cc41778ddf96f5edda460cb17",
+   "lines": 58,
+   "public": "account"
+  },
+  {
+   "path": "CHECKSUMS.sha256",
+   "size": 11437547,
+   "sha256": "36dfdc6c0d08c6046244be86c773a5ac238b01642fd9549860558ee403c8062c",
+   "lines": 71172,
+   "public": "account",
+   "stored": "gzip"
+  },
+  {
+   "path": "DOCKERFILE_NAME.txt",
+   "size": 26,
+   "sha256": "9aadd1ede68e016a6f163c97befc5ff2fcdc8ebd4f84b108dba63cb195fa8c84",
+   "lines": 1,
+   "public": "full"
+  },
+  {
+   "path": "Dockerfile",
+   "size": 17820,
+   "sha256": "3eef6fa9c84232f9171879829638c27af77b2dac88d902a3ffd1f31ec84294d5",
+   "lines": 216,
+   "public": "account"
+  },
+  {
+   "path": "Dockerfile.offline",
+   "size": 17820,
+   "sha256": "3eef6fa9c84232f9171879829638c27af77b2dac88d902a3ffd1f31ec84294d5",
+   "lines": 216,
+   "public": "account"
+  },
+  {
+   "path": "Dockerfile.offline.pinned",
+   "size": 17820,
+   "sha256": "3eef6fa9c84232f9171879829638c27af77b2dac88d902a3ffd1f31ec84294d5",
+   "lines": 216,
+   "public": "preview",
+   "preview_lines": 24
+  },
+  {
+   "path": "Dockerfile.vendor",
+   "size": 13867,
+   "sha256": "6cfe20cc576f753df4825a8243e1694a6f3fb930e8dc62ec23b8083f0cf46741",
+   "lines": 160,
+   "public": "account"
+  },
+  {
+   "path": "FILE_MODES.tsv",
+   "size": 8010852,
+   "sha256": "71879ad842986d54aab976322eb9f54c7efef7cf336f51bc6721d40cdb8219ea",
+   "lines": 85546,
+   "public": "account",
+   "stored": "gzip"
+  },
+  {
+   "path": "MANIFEST.txt",
+   "size": 6597881,
+   "sha256": "f54d45ff43128ccb887ceeb99e7108df4c74c61d43e66f55aeed52c2d1b3d41b",
+   "lines": 71174,
+   "public": "account",
+   "stored": "gzip"
+  },
+  {
+   "path": "README.md",
+   "size": 3315,
+   "sha256": "cfdc4d59602b4500d5863b970f486e3d13edaac86049e29c560f294240d227fa",
+   "lines": 39,
+   "public": "account"
+  },
+  {
+   "path": "SOURCE_DATE_EPOCH.txt",
+   "size": 11,
+   "sha256": "1883697e8e2241dd170586ba0e7331d483b1d28e913c86115f69ca6046e996bb",
+   "lines": 1,
+   "public": "full"
+  },
+  {
+   "path": "TARGET_DIGEST.txt",
+   "size": 507,
+   "sha256": "c4c9ee85b3e4d8746607a328c8abcff6dcbc946cb1a813456317f6049000d2b7",
+   "lines": 13,
+   "public": "full"
+  },
+  {
+   "path": "VERIFY_OFFLINE.sh",
+   "size": 10153,
+   "sha256": "3e8184ea230cfd8f41f977e26be6bf7bd03112c396c517837ce0c7de4f7399dd",
+   "lines": 165,
+   "public": "account"
+  },
+  {
+   "path": "containerd-config.toml.tmpl",
+   "size": 1400,
+   "sha256": "12d03312ddca89c2e16bffab3b5e52bd6a8af3c8d0a9c1763598499cf9ebe881",
+   "lines": 23,
+   "public": "account"
+  },
+  {
+   "path": "containerd-registry-auth.toml.tmpl",
+   "size": 1030,
+   "sha256": "11f4a55f76011bf40834e413f1c9779d1dcd5ae82a58ed3e6425f6b40c781132",
+   "lines": 11,
+   "public": "account"
+  },
+  {
+   "path": "crictl.yaml",
+   "size": 124,
+   "sha256": "ad526395cca4db1e3ea166ddabbba23707829b104215d122f05f8e582cef9050",
+   "lines": 3,
+   "public": "account"
+  },
+  {
+   "path": "docs/PROVENANCE.md",
+   "size": 2612,
+   "sha256": "277018886a6b95ad2957800a3a9845145e2f6944275ba59db175dfbccd754cd8",
+   "lines": 36,
+   "public": "account"
+  },
+  {
+   "path": "docs/REBUILD.md",
+   "size": 6406,
+   "sha256": "0ae086b07032ab4229e5e1f51495c0c5d47f3806b9401df7ac2ad576f52b489c",
+   "lines": 62,
+   "public": "account"
+  },
+  {
+   "path": "docs/VERIFY.md",
+   "size": 2053,
+   "sha256": "8e6cb1533a577453fad13311c16ba225a7f09e287671952dcaf4768947aadf0b",
+   "lines": 34,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/BASE_IMAGE_DIGESTS.lock",
+   "size": 80,
+   "sha256": "3ec2e413d9564ed47683c7a5afb06850b65cff8b2fab4ffc78c8eb9a9b23ea75",
+   "lines": 2,
+   "public": "full"
+  },
+  {
+   "path": "docs/provenance/BUILD_RECIPE.json",
+   "size": 6254,
+   "sha256": "6b76e80609e32c4acb072b928601dacc13d189014c0699a9f0f9fdbcc57c6f07",
+   "lines": 107,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/CUSTODY_INPUTS.json",
+   "size": 661,
+   "sha256": "92160eaa4a6c3261597e902ac339d571e218ce31ed830173bf16a842ab3e1a6c",
+   "lines": 17,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/SOURCE_FILE_MANIFEST.json",
+   "size": 262258,
+   "sha256": "9dbcfdf672e628cef7f89d2a3ab2e3df3a4b4198cbe16a7876853bb775a63bb5",
+   "lines": 5007,
+   "public": "account",
+   "stored": "gzip"
+  },
+  {
+   "path": "docs/provenance/SOURCE_TREE_HASH.json",
+   "size": 320,
+   "sha256": "b9b089678f6c1e6bf02b520d5d2416f8857d497b02434e87175559cca0a2e09b",
+   "lines": 9,
+   "public": "full"
+  },
+  {
+   "path": "docs/provenance/SYSTEM_PINNING.lock",
+   "size": 1,
+   "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "lines": 1,
+   "public": "account"
+  },
+  {
+   "path": "docs/provenance/TOOLCHAIN.lock",
+   "size": 9956,
+   "sha256": "ae24f0c530611eed6beaf1724445f77751277f930eb0bc64b324745b2f4c3824",
+   "lines": 178,
+   "public": "account"
+  },
+  {
+   "path": "hosts.toml.tmpl",
+   "size": 910,
+   "sha256": "5cd8e30cf2029e20d4798c98deb6575c08a291dd6e25900ae66243f7567b9cf7",
+   "lines": 10,
+   "public": "account"
+  },
+  {
+   "path": "modules-load.conf",
+   "size": 140,
+   "sha256": "ee5d366b8d337fc1e9904113f3589da1bfea3ee9952df9c264f3955a2ee16720",
+   "lines": 3,
+   "public": "account"
+  },
+  {
+   "path": "rebuild.json",
+   "size": 1271,
+   "sha256": "6679b82e452b4e1b56670d92d0b783318cb09221f8e8096aeddeda4d03560c1a",
+   "lines": 39,
+   "public": "account"
+  },
+  {
+   "path": "static-sbom.py",
+   "size": 9829,
+   "sha256": "810f5c3b8b3f222b29deab83f9ddc0b705f0c3fed653bd4186bfbe291caa5e1d",
+   "lines": 159,
+   "public": "account"
+  },
+  {
+   "path": "sysctl.conf",
+   "size": 227,
+   "sha256": "bac2e6618510187b3dfd316030f5cf1c138096ce6c6b2f3bd848acfa2ee8a7e3",
+   "lines": 4,
+   "public": "account"
+  },
+  {
+   "path": "toolchain/BUILDKIT_TAG.txt",
+   "size": 22,
+   "sha256": "fcd530eeb02b063d2f047adad6eef896422a8e8d558513e5f09b2a262be32573",
+   "lines": 1,
+   "public": "full"
+  }
+ ],
+ "skipped": [],
+ "kit_adds": {
+  "bases": {
+   "files": 11,
+   "bytes": 296888724
+  },
+  "docs": {
+   "files": 29267,
+   "bytes": 249457405
+  },
+  "toolchain": {
+   "files": 1,
+   "bytes": 111529472
+  },
+  "vendored": {
+   "files": 41861,
+   "bytes": 380239590
+  }
+ },
+ "redacted_files": 0
+}

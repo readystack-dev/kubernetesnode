@@ -1,0 +1,107 @@
+{
+  "schema": "kitforge.build_recipe.v1",
+  "slug": "kubernetesnode",
+  "image": "readystack/kubernetesnode:v1.36.6-CE-scratch-r3",
+  "build_method": "source-rebuild-go",
+  "source": {
+    "repo": "https://github.com/kubernetes/kubernetes",
+    "ref": "v1.36.6",
+    "commit": "1b2171b110bb2a2542e1322035c6583ec86eb976",
+    "source_date_epoch": 1794726165,
+    "source_date_epoch_provenance": "the time release v1.36.6-CE-scratch-r3 was cut (2026-11-15T07:02:45Z), by scripts/rerelease-agenda.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit 1b2171b110bb, dated 2026-10-27T12:02:52Z (source.commit_epoch).",
+    "builder_image": "golang:1.26.11-bookworm",
+    "go_version_required": "1.26.8",
+    "vendor_committed": true,
+    "components": [
+      {
+        "repo": "https://github.com/kubernetes/kubernetes",
+        "ref": "v1.36.6",
+        "commit": "1b2171b110bb2a2542e1322035c6583ec86eb976",
+        "license": "Apache-2.0",
+        "provides": "kubelet, kubeadm, kubectl"
+      },
+      {
+        "repo": "https://github.com/containerd/containerd",
+        "ref": "v2.3.7",
+        "commit": "6f589cf13dc01a5b493911355427e05b2ff005d7",
+        "license": "Apache-2.0",
+        "provides": "containerd, containerd-shim-runc-v2, ctr, containerd.service"
+      },
+      {
+        "repo": "https://github.com/opencontainers/runc",
+        "ref": "v1.5.2",
+        "commit": "29dd3dc2b13b4123162e5fe132504bb4b15569f1",
+        "license": "Apache-2.0",
+        "provides": "runc (static)"
+      },
+      {
+        "repo": "https://github.com/seccomp/libseccomp",
+        "ref": "v2.6.1",
+        "sha256": "501f66c667225d53791b97e1d7cf85ab764c297d04881f60f38f451c4b0ee1be",
+        "license": "LGPL-2.1-only",
+        "provides": "libseccomp.a, linked into runc; its source tarball ships in the kit (vendored/libseccomp)"
+      },
+      {
+        "name": "glibc",
+        "repo": "https://sourceware.org/git/glibc.git",
+        "ref": "2.36",
+        "debian_package": "libc6-dev 2.36-9+deb12u14 (source package glibc 2.36-9+deb12u14)",
+        "license": "LGPL-2.1-or-later",
+        "source": "Debian's glibc 2.36-9+deb12u14 source package, https://snapshot.debian.org/package/glibc/2.36-9%2Bdeb12u14/ (glibc_2.36-9+deb12u14.dsc, glibc_2.36.orig.tar.xz, glibc_2.36-9+deb12u14.debian.tar.xz); its libc.a is in the pinned builder image golang:1.26.10-bookworm@sha256:632dff7351799a5a9954a48dc06670ade72ee44e8c351cdc0e5a57af2fea21af, which the kit carries",
+        "provides": "libc.a, linked statically into runc (static-pie)"
+      },
+      {
+        "repo": "https://github.com/containernetworking/plugins",
+        "ref": "v1.9.1",
+        "commit": "adc3e6b5b581638afbd194cf2e9319ecbb0151a1",
+        "license": "Apache-2.0",
+        "provides": "18 CNI plugins"
+      },
+      {
+        "repo": "https://github.com/kubernetes-sigs/cri-tools",
+        "ref": "v1.36.0",
+        "commit": "88d8ad9d40f82726fda53c2d271e6172b4c619c9",
+        "license": "Apache-2.0",
+        "provides": "crictl"
+      },
+      {
+        "repo": "https://github.com/kubernetes/release",
+        "ref": "master",
+        "commit": "39b0d3dbd9a063e6fc2e26b819de566a1d33b72d",
+        "license": "Apache-2.0",
+        "provides": "kubelet.service, kubelet.env, 10-kubeadm.conf (cmd/krel/templates/latest)"
+      }
+    ],
+    "_version_note": "Versions are fixed by registry/stacks/kubevirt-stack.json (owner 2026-10-28: Kubernetes v1.36.6 with KubeVirt v1.9.1).",
+    "source_date_epoch_basis": "release-cut",
+    "commit_epoch": 1793102572
+  },
+  "product_kind": "host-bundle",
+  "binaries_from_source": [
+    {
+      "name": "kubelet",
+      "main_pkg": "./cmd/kubelet",
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "out_path": "/usr/local/bin/kubelet",
+      "verify_subcmd": "--version",
+      "verify_contains": "@VERSION@"
+    },
+    {
+      "name": "kubeadm",
+      "main_pkg": "./cmd/kubeadm",
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "out_path": "/usr/local/bin/kubeadm",
+      "verify_subcmd": "version -o short",
+      "verify_contains": "@VERSION@"
+    },
+    {
+      "name": "kubectl",
+      "main_pkg": "./cmd/kubectl",
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "out_path": "/usr/local/bin/kubectl",
+      "verify_subcmd": "version --client",
+      "verify_contains": "@VERSION@"
+    }
+  ],
+  "runtime_packages": []
+}

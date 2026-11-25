@@ -1,0 +1,23 @@
+# containerd v2.3.7 configuration for a kubeadm node (Kubernetes Node, readystack/kubernetesnode).
+# install-node.sh renders this template to /etc/containerd/config.toml (root, mode 0600). ${LOCAL_REGISTRY} is the
+# local registry's host[:port], the only registry this node pulls from. Check the result with
+#   containerd --config /etc/containerd/config.toml config dump
+# (version 4 is containerd v2.3.7's own format: `containerd config default` prints it; a version 3 file is migrated at
+# every start, with a warning)
+version = 4
+
+[plugins.'io.containerd.cri.v1.images']
+  [plugins.'io.containerd.cri.v1.images'.pinned_images]
+    # The Pod sandbox image: pause 3.10.2, the version kubeadm v1.36.6 names, from the local registry.
+    sandbox = '${LOCAL_REGISTRY}/pause:3.10.2'
+  [plugins.'io.containerd.cri.v1.images'.registry]
+    # One directory per registry host, each with a hosts.toml: docker.io, registry.k8s.io and quay.io are sent to the
+    # local registry, and nothing falls back to a public registry.
+    config_path = '/etc/containerd/certs.d'
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc]
+  runtime_type = 'io.containerd.runc.v2'
+  [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]
+    BinaryName = '/usr/local/bin/runc'
+    # kubelet's cgroupDriver is systemd (kubeadm's default), so the runtime's must be too.
+    SystemdCgroup = true

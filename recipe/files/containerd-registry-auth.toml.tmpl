@@ -1,0 +1,11 @@
+
+# Credentials for the local registry, used by every CRI image pull (install-node.sh appends this block only when it is
+# given credentials). kubelet pulls the static Pods' images (kube-apiserver, kube-controller-manager, kube-scheduler,
+# etcd) and the sandbox image through CRI and cannot use imagePullSecrets for them, so they live at the node.
+# `auth` is base64("<username>:<password>"), as in ~/.docker/config.json; this file is root-only (0600).
+# DEPRECATED: registry.configs.*.auth is deprecated in containerd 2.x (docs/cri/registry.md). v2.3.7 still honours
+# it; its own warning says "will be removed in containerd v2.4", but containerd's RELEASES.md (main, 2026-10) has since
+# moved the removal to v2.7. Before a containerd that drops it, move to the non-deprecated path, a kubelet image
+# credential provider plugin (kubelet --image-credential-provider-config / --image-credential-provider-bin-dir).
+[plugins.'io.containerd.cri.v1.images'.registry.configs.'${LOCAL_REGISTRY}'.auth]
+  auth = '${LOCAL_REGISTRY_AUTH}'

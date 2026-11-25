@@ -1,0 +1,160 @@
+# =====================================================================
+# Kubernetes Node v1.36.6 VENDOR STAGE (online). Does ALL the network work and exports build-ready, fully vendored
+# source trees, so Dockerfile.offline.pinned builds every host binary with --network=none. Every binary is built FROM
+# SOURCE at the commit registry/stacks/kubevirt-stack.json pins, on one Go toolchain (golang 1.26.10); nothing is a
+# downloaded release binary:
+#   - kubernetesnode-src  : kubernetes v1.36.6 (kubelet, kubeadm, kubectl); named <slug>-src, the product's primary tree
+#   - containerd-src      : containerd v2.3.7 (containerd, containerd-shim-runc-v2, ctr; containerd.service)
+#   - runc-src            : runc v1.5.2 (static, CGO + libseccomp)
+#   - libseccomp          : libseccomp 2.6.1 release tarball, checked against the sha256 runc v1.5.2 itself pins
+#                           (script/build-seccomp.sh); compiled offline into runc as upstream's release does
+#   - cni-src             : containernetworking/plugins v1.9.1 (the full Linux set build_linux.sh builds)
+#   - critools-src        : cri-tools v1.36.0 (crictl)
+#   - k8s-release-templates: kubernetes/release cmd/krel/templates/latest/ at a pinned commit (kubelet.service,
+#                           kubelet.env, kubeadm's 10-kubeadm.conf: the files the official deb/rpm packages install)
+# CVE floors (mirror strategies/kubernetesnode.json dep_bumps) are raise-only: a module is moved only when the release
+# pins it LOWER, never lowered, and only to an exact version (never @latest: an unbounded floor resolves differently on
+# every vendor run).
+# Export (assemble_kit): docker build -f Dockerfile.vendor --target export, then docker cp the image's / into ./vendored
+# =====================================================================
+
+# --- 1) kubernetes v1.36.6: floors applied with upstream's own tooling, then upstream's vendor update ------------------
+# kubernetes is a Go workspace (go.work: the root module + the staging modules) with a committed workspace vendor/.
+# hack/pin-dependency.sh raises a module in the root and every staging go.mod; hack/update-vendor.sh re-tidies every
+# module and regenerates vendor/ exactly as upstream does for its own dependency bumps.
+FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS kubernetesvendor
+ENV GOTOOLCHAIN=local
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends jq >/dev/null && rm -rf /var/lib/apt/lists/*
+WORKDIR /k8s
+RUN git clone --depth 1 --branch v1.36.6 -q https://github.com/kubernetes/kubernetes.git . && \
+    test "$(git rev-parse HEAD)" = 1b2171b110bb2a2542e1322035c6583ec86eb976
+# The probe fails closed (L-A133): only "not a known dependency", or in this vendored workspace "can't resolve module
+# using the vendor directory", means the module is not in the build; any other error stops the step.
+RUN plan=""; \
+    for f in golang.org/x/net@v0.62.0 golang.org/x/crypto@v0.56.0 golang.org/x/text@v0.41.0 golang.org/x/mod@v0.40.0 \
+             google.golang.org/grpc@v1.83.2 github.com/klauspost/compress@v1.20.2 \
+             go.etcd.io/etcd/api/v3@v3.6.16 go.etcd.io/etcd/client/pkg/v3@v3.6.16 go.etcd.io/etcd/client/v3@v3.6.16; do \
+      m=${f%@*}; v=${f#*@}; c=$(go list -m -f '{{.Version}}' "$m" 2>/tmp/floor-probe.err) || \
+        { grep -Eq "not a known dependency|can't resolve module using the vendor directory" /tmp/floor-probe.err || \
+          { cat /tmp/floor-probe.err >&2; exit 1; }; c=; }; \
+      [ -n "$c" ] || { echo "floor $m: not a dependency"; continue; }; \
+      [ "$(printf '%s\n%s\n' "$c" "$v" | sort -V | tail -1)" = "$c" ] && { echo "floor $m: $c kept"; continue; }; \
+      echo "floor $m: $c -> $v"; plan="$plan $f"; \
+    done; \
+    for f in $plan; do hack/pin-dependency.sh "${f%@*}" "${f#*@}" >/dev/null || exit 1; done; \
+    hack/update-vendor.sh >/tmp/update-vendor.log 2>&1 || { tail -40 /tmp/update-vendor.log; exit 1; }; \
+    for f in golang.org/x/net@v0.62.0 google.golang.org/grpc@v1.83.2 go.etcd.io/etcd/client/v3@v3.6.16; do \
+      c=$(go list -m -f '{{.Version}}' "${f%@*}") && echo "resolved ${f%@*} $c" && \
+      [ "$(printf '%s\n%s\n' "$c" "${f#*@}" | sort -V | tail -1)" = "$c" ] || { echo "${f%@*} $c is below its floor" >&2; exit 1; }; \
+    done && \
+    chmod -R u+w _output && rm -rf _output .git
+# ^ MVS may resolve a floored module HIGHER than its floor (measured: x/net 0.61.0, x/crypto 0.58.0, x/text 0.43.0,
+#   otel 1.44.0, required by the raised grpc/etcd modules); the check is "at least the floor", and go.mod + vendor/
+#   record the exact result, so the offline build is fixed by the vendored tree.
+# ^ _output is update-vendor.sh's scratch GOPATH (a read-only module cache); vendor/ is what the build uses.
+
+# Common raise-only floor for the single-module trees below (GOWORK=off, -mod=mod): a module the source pins with a
+# REPLACE has the replace raised instead (a replace overrides require).
+# --- 2) containerd v2.3.7 ---------------------------------------------------------------------------------------------
+FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS containerdvendor
+ENV GOTOOLCHAIN=local GOWORK=off GOFLAGS=-mod=mod
+WORKDIR /containerd
+RUN git clone --depth 1 --branch v2.3.7 -q https://github.com/containerd/containerd.git . && \
+    test "$(git rev-parse HEAD)" = 6f589cf13dc01a5b493911355427e05b2ff005d7
+# floor() fails closed (L-A133): `go list -mod=mod`, and only "not a known dependency" skips a module; any other
+# error (a missing go.sum entry after an earlier raise, the proxy unreachable) stops the step instead of skipping
+# every later floor, as caddy chain 741 did.
+RUN floor() { e=$(mktemp); cur=$(go list -mod=mod -m -f '{{if .Replace}}{{.Replace.Version}}{{else}}{{.Version}}{{end}}' "$1" 2>"$e") || \
+        { grep -q 'not a known dependency' "$e" && return 0; cat "$e" >&2; return 1; }; \
+      [ -n "$cur" ] || return 0; [ "$(printf '%s\n%s\n' "$cur" "$2" | sort -V | tail -1)" = "$cur" ] && return 0; \
+      echo "floor $1: $cur -> $2"; \
+      rp=$(go list -mod=mod -m -f '{{if .Replace}}r{{end}}' "$1") || return 1; if [ -n "$rp" ]; then go mod edit -replace="$1=$1@$2"; \
+      else go mod edit -require="$1@$2"; fi; } && \
+    floor golang.org/x/net v0.62.0 && floor golang.org/x/crypto v0.56.0 && floor golang.org/x/text v0.41.0 && \
+    floor golang.org/x/mod v0.40.0 && floor google.golang.org/grpc v1.83.2 && floor github.com/klauspost/compress v1.20.2 && \
+    floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/moby/sys/user v0.4.1 && floor go.opentelemetry.io/otel/trace v1.47.0 && \
+    go mod tidy && go mod vendor && rm -rf .git
+
+# --- 3) runc v1.5.2, and libseccomp 2.6.1 for its static build -------------------------------------------------------
+FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS runcvendor
+ENV GOTOOLCHAIN=local GOWORK=off GOFLAGS=-mod=mod
+WORKDIR /runc
+RUN git clone --depth 1 --branch v1.5.2 -q https://github.com/opencontainers/runc.git . && \
+    test "$(git rev-parse HEAD)" = 29dd3dc2b13b4123162e5fe132504bb4b15569f1
+# The libseccomp version and sha256 are the ones runc v1.5.2's own release build uses (script/release_build.sh
+# LIBSECCOMP_VERSION, script/build-seccomp.sh SECCOMP_SHA256): read from the tree, never typed twice.
+RUN v=$(sed -n 's/^: "${LIBSECCOMP_VERSION:=\([0-9.]*\)}"$/\1/p' script/release_build.sh) && test "$v" = 2.6.1 && \
+    sum=$(sed -n "s/^[[:space:]]*\[\"$v\"\]=\([0-9a-f]\{64\}\)$/\1/p" script/build-seccomp.sh) && test -n "$sum" && \
+    mkdir -p /libseccomp && \
+    curl -fsSL --retry 5 -o "/libseccomp/libseccomp-$v.tar.gz" \
+      "https://github.com/seccomp/libseccomp/releases/download/v$v/libseccomp-$v.tar.gz" && \
+    echo "$sum  /libseccomp/libseccomp-$v.tar.gz" | sha256sum --strict -c - && \
+    echo "$sum  libseccomp-$v.tar.gz" > /libseccomp/SHA256SUMS
+# libseccomp's configure needs gperf (not in the golang image): Debian's own package, from the Debian release the pinned
+# golang builder is (bookworm), dpkg-installed in the offline runc stage only (never in the image).
+RUN mkdir -p /libseccomp/build-debs && cd /libseccomp/build-debs && apt-get update -qq && \
+    apt-get download gperf >/dev/null 2>&1 && ls -1 *.deb && rm -rf /var/lib/apt/lists/*
+RUN floor() { e=$(mktemp); cur=$(go list -mod=mod -m -f '{{if .Replace}}{{.Replace.Version}}{{else}}{{.Version}}{{end}}' "$1" 2>"$e") || \
+        { grep -q 'not a known dependency' "$e" && return 0; cat "$e" >&2; return 1; }; \
+      [ -n "$cur" ] || return 0; [ "$(printf '%s\n%s\n' "$cur" "$2" | sort -V | tail -1)" = "$cur" ] && return 0; \
+      echo "floor $1: $cur -> $2"; \
+      rp=$(go list -mod=mod -m -f '{{if .Replace}}r{{end}}' "$1") || return 1; if [ -n "$rp" ]; then go mod edit -replace="$1=$1@$2"; \
+      else go mod edit -require="$1@$2"; fi; } && \
+    floor golang.org/x/net v0.62.0 && floor golang.org/x/crypto v0.56.0 && floor golang.org/x/text v0.41.0 && \
+    floor github.com/moby/sys/user v0.4.1 && floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && \
+    go mod tidy && go mod vendor && rm -rf .git
+
+# --- 4) CNI plugins v1.9.1 ---------------------------------------------------------------------------------------------
+FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS cnivendor
+ENV GOTOOLCHAIN=local GOWORK=off GOFLAGS=-mod=mod
+WORKDIR /cni
+RUN git clone --depth 1 --branch v1.9.1 -q https://github.com/containernetworking/plugins.git . && \
+    test "$(git rev-parse HEAD)" = adc3e6b5b581638afbd194cf2e9319ecbb0151a1
+RUN floor() { e=$(mktemp); cur=$(go list -mod=mod -m -f '{{if .Replace}}{{.Replace.Version}}{{else}}{{.Version}}{{end}}' "$1" 2>"$e") || \
+        { grep -q 'not a known dependency' "$e" && return 0; cat "$e" >&2; return 1; }; \
+      [ -n "$cur" ] || return 0; [ "$(printf '%s\n%s\n' "$cur" "$2" | sort -V | tail -1)" = "$cur" ] && return 0; \
+      echo "floor $1: $cur -> $2"; \
+      rp=$(go list -mod=mod -m -f '{{if .Replace}}r{{end}}' "$1") || return 1; if [ -n "$rp" ]; then go mod edit -replace="$1=$1@$2"; \
+      else go mod edit -require="$1@$2"; fi; } && \
+    floor golang.org/x/net v0.62.0 && floor golang.org/x/crypto v0.56.0 && floor golang.org/x/text v0.41.0 && \
+    floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && \
+    go mod tidy && go mod vendor && rm -rf .git
+
+# --- 5) cri-tools v1.36.0 ----------------------------------------------------------------------------------------------
+FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS critoolsvendor
+ENV GOTOOLCHAIN=local GOWORK=off GOFLAGS=-mod=mod
+WORKDIR /critools
+RUN git clone --depth 1 --branch v1.36.0 -q https://github.com/kubernetes-sigs/cri-tools.git . && \
+    test "$(git rev-parse HEAD)" = 88d8ad9d40f82726fda53c2d271e6172b4c619c9
+RUN floor() { e=$(mktemp); cur=$(go list -mod=mod -m -f '{{if .Replace}}{{.Replace.Version}}{{else}}{{.Version}}{{end}}' "$1" 2>"$e") || \
+        { grep -q 'not a known dependency' "$e" && return 0; cat "$e" >&2; return 1; }; \
+      [ -n "$cur" ] || return 0; [ "$(printf '%s\n%s\n' "$cur" "$2" | sort -V | tail -1)" = "$cur" ] && return 0; \
+      echo "floor $1: $cur -> $2"; \
+      rp=$(go list -mod=mod -m -f '{{if .Replace}}r{{end}}' "$1") || return 1; if [ -n "$rp" ]; then go mod edit -replace="$1=$1@$2"; \
+      else go mod edit -require="$1@$2"; fi; } && \
+    floor golang.org/x/net v0.62.0 && floor golang.org/x/crypto v0.56.0 && floor golang.org/x/text v0.41.0 && \
+    floor golang.org/x/mod v0.40.0 && floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && \
+    go mod tidy && go mod vendor && rm -rf .git
+
+# --- 6) kubernetes/release: the kubelet unit and kubeadm drop-in the official packages install -------------------------
+# cmd/krel/templates/latest/ is what krel packages into the kubelet and kubeadm debs/rpms (pkgs.k8s.io). Commit
+# 39b0d3dbd9a063e6fc2e26b819de566a1d33b72d is master on 2026-10-27; the template files last changed in 8ddf7ffa
+# (2026-08-31). Only the four files below are exported (no Go code from this repository is built).
+FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS releasevendor
+WORKDIR /release
+RUN git init -q . && git remote add origin https://github.com/kubernetes/release.git && \
+    git fetch -q --depth 1 origin 39b0d3dbd9a063e6fc2e26b819de566a1d33b72d && git checkout -q FETCH_HEAD && \
+    test "$(git rev-parse HEAD)" = 39b0d3dbd9a063e6fc2e26b819de566a1d33b72d && \
+    mkdir -p /templates && T=cmd/krel/templates/latest && \
+    cp $T/kubelet/kubelet.service $T/kubelet/kubelet.env $T/kubeadm/10-kubeadm.conf /templates/ && cp LICENSE /templates/LICENSE && \
+    echo "https://github.com/kubernetes/release 39b0d3dbd9a063e6fc2e26b819de566a1d33b72d cmd/krel/templates/latest" > /templates/SOURCE && \
+    (cd /templates && sha256sum kubelet.service kubelet.env 10-kubeadm.conf LICENSE > SHA256SUMS && cat SHA256SUMS)
+
+FROM scratch AS export
+COPY --from=kubernetesvendor /k8s /kubernetesnode-src
+COPY --from=containerdvendor /containerd /containerd-src
+COPY --from=runcvendor /runc /runc-src
+COPY --from=runcvendor /libseccomp /libseccomp
+COPY --from=cnivendor /cni /cni-src
+COPY --from=critoolsvendor /critools /critools-src
+COPY --from=releasevendor /templates /k8s-release-templates

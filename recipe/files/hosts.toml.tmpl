@@ -1,0 +1,10 @@
+# containerd registry host configuration (Kubernetes Node, readystack/kubernetesnode). install-node.sh renders this
+# template into /etc/containerd/certs.d/<registry>/hosts.toml for docker.io, registry.k8s.io, quay.io and the local
+# registry itself. `server` is the local registry and there is no [host] list, so an image of any of these registries
+# is pulled from the local registry under the same path (registry.k8s.io/pause:3.10.2 -> ${LOCAL_REGISTRY}/pause:3.10.2,
+# quay.io/kubevirt/virt-operator -> ${LOCAL_REGISTRY}/kubevirt/virt-operator) and never from the public one: an image that
+# was not mirrored fails to pull. `ca` is the local registry's CA (private CA); install-node.sh drops the line when the
+# registry's certificate is signed by a CA the host already trusts.
+server = 'https://${LOCAL_REGISTRY}'
+capabilities = ['pull', 'resolve']
+ca = '/etc/containerd/certs.d/${LOCAL_REGISTRY}/ca.crt'

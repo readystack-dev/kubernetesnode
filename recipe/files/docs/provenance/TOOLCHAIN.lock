@@ -1,0 +1,178 @@
+{
+  "apt_refresh": [],
+  "binaries_from_source": [
+    {
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "main_pkg": "./cmd/kubelet",
+      "name": "kubelet",
+      "out_path": "/usr/local/bin/kubelet",
+      "verify_contains": "@VERSION@",
+      "verify_subcmd": "--version"
+    },
+    {
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "main_pkg": "./cmd/kubeadm",
+      "name": "kubeadm",
+      "out_path": "/usr/local/bin/kubeadm",
+      "verify_contains": "@VERSION@",
+      "verify_subcmd": "version -o short"
+    },
+    {
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "main_pkg": "./cmd/kubectl",
+      "name": "kubectl",
+      "out_path": "/usr/local/bin/kubectl",
+      "verify_contains": "@VERSION@",
+      "verify_subcmd": "version --client"
+    }
+  ],
+  "build_method": "source-rebuild-go",
+  "chain_id": 1097,
+  "dep_bumps": [
+    {
+      "module": "golang.org/x/net",
+      "to": "v0.62.0",
+      "why": "CVE-2026-78661 / GO-2026-6860 (HIGH, published 2026-10-27): golang.org/x/net below 0.62.0 is in the vulnerable range; fixed in 0.62.0 (its go.mod needs go 1.26.0 and moves x/crypto to 0.58.0, x/sys 0.49.0, x/term 0.47.0, x/text 0.43.0). kubernetes v1.36.6 pins 0.56.0, containerd 0.58.0, runc 0.55.0, cri-tools 0.51.0, CNI 0.43.0. With this floor's previous value v0.60.0 (fleet floor, 2026-10-28), ReadyStack's daily scan of the live release v1.36.6-CE-scratch-r1 (2026-11-06, scripts/scan-inventory.py: syft 1.54.1 + grype 0.120.1) found 0.60.0 in containerd, containerd-shim-runc-v2, ctr, runc, crictl and the CNI dhcp plugin, and 0.61.0 (where MVS moved it) in kubelet, kubeadm and kubectl. Mirrored in every tree of product-kits/kubernetesnode/build/Dockerfile.vendor."
+    },
+    {
+      "module": "golang.org/x/crypto",
+      "to": "v0.56.0",
+      "why": "Fleet floor (high fixable CVE-2026-56854/56855/78662, fixed in 0.55.0/0.56.0); kubernetes v1.36.6 pins 0.53.0, containerd 0.55.0."
+    },
+    {
+      "module": "golang.org/x/text",
+      "to": "v0.41.0",
+      "why": "Fleet floor (high fixable CVE-2026-56851, fixed in 0.41.0); kubernetes v1.36.6 pins 0.39.0."
+    },
+    {
+      "module": "golang.org/x/mod",
+      "to": "v0.40.0",
+      "why": "Fleet floor (high fixable CVE-2026-56864/56865, fixed in 0.40.0); kubernetes v1.36.6 resolves 0.37.0, containerd 0.38.0."
+    },
+    {
+      "module": "google.golang.org/grpc",
+      "to": "v1.83.2",
+      "why": "Fleet floor: high fixable CVE-2026-84304/84445 (fixed 1.82.2/1.83.1), GHSA-2v4p-qf9q-27wj open on 1.83.1. kubernetes v1.36.6 pins 1.79.3, cri-tools 1.80.0, CNI 1.69.0."
+    },
+    {
+      "module": "github.com/klauspost/compress",
+      "to": "v1.20.2",
+      "why": "GO-2026-6865 / CVE-2026-116591 / GHSA-fpmh-frq8-7rj8 (HIGH): klauspost/compress below 1.20.2 is in the vulnerable range; fixed in 1.20.2 (its go.mod needs go 1.25). containerd v2.3.7 pins 1.18.5, and with this floor's previous value v1.18.7 (the fleet floor for CVE-2026-63209 / GHSA-259r-337f-4rfw) ReadyStack's CVE tick of 2026-11-07 01:50 UTC (grype DB built 2026-11-06 06:21 UTC) found 1.18.7 in containerd and ctr of the live release v1.36.6-CE-scratch-r1. kubernetes v1.36.6 does not link it (the floor is a no-op there). Mirrored in every tree of product-kits/kubernetesnode/build/Dockerfile.vendor."
+    },
+    {
+      "module": "go.etcd.io/etcd/api/v3",
+      "to": "v3.6.16",
+      "why": "kubernetes v1.36.6 pins the etcd client modules at 3.6.8; moved to the etcd release the stack runs (v3.6.16, the 3.6 line kubeadm v1.36 expects), with client/pkg/v3 and client/v3."
+    },
+    {
+      "module": "go.etcd.io/etcd/client/pkg/v3",
+      "to": "v3.6.16",
+      "why": "moves with go.etcd.io/etcd/api/v3 (one etcd release, one version)."
+    },
+    {
+      "module": "go.etcd.io/etcd/client/v3",
+      "to": "v3.6.16",
+      "why": "moves with go.etcd.io/etcd/api/v3 (one etcd release, one version)."
+    },
+    {
+      "module": "github.com/go-jose/go-jose/v4",
+      "to": "v4.1.6",
+      "why": "Fleet floor applied in every tree of product-kits/kubernetes/build/; containerd, cri-tools and CNI resolve 4.1.4."
+    },
+    {
+      "module": "github.com/moby/sys/user",
+      "to": "v0.4.1",
+      "why": "runc v1.5.2 and containerd v2.3.7 pin 0.4.0: medium fixable CVE-2026-61801, fixed in 0.4.1."
+    }
+  ],
+  "expected_residuals": [],
+  "images": [
+    {
+      "digest": "sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0",
+      "ref": "golang:1.26.11-bookworm",
+      "role": "builder"
+    },
+    {
+      "digest": "sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0",
+      "ref": "golang:1.26.11-bookworm",
+      "role": "offline_builder"
+    }
+  ],
+  "mod_replaces": [],
+  "runtime_packages": [],
+  "schema": "kitforge.toolchain_lock.v1",
+  "slug": "kubernetesnode",
+  "source": {
+    "builder_image": "golang:1.26.11-bookworm",
+    "commit": "1b2171b110bb2a2542e1322035c6583ec86eb976",
+    "commit_epoch": 1793102572,
+    "components": [
+      {
+        "commit": "1b2171b110bb2a2542e1322035c6583ec86eb976",
+        "license": "Apache-2.0",
+        "provides": "kubelet, kubeadm, kubectl",
+        "ref": "v1.36.6",
+        "repo": "https://github.com/kubernetes/kubernetes"
+      },
+      {
+        "commit": "6f589cf13dc01a5b493911355427e05b2ff005d7",
+        "license": "Apache-2.0",
+        "provides": "containerd, containerd-shim-runc-v2, ctr, containerd.service",
+        "ref": "v2.3.7",
+        "repo": "https://github.com/containerd/containerd"
+      },
+      {
+        "commit": "29dd3dc2b13b4123162e5fe132504bb4b15569f1",
+        "license": "Apache-2.0",
+        "provides": "runc (static)",
+        "ref": "v1.5.2",
+        "repo": "https://github.com/opencontainers/runc"
+      },
+      {
+        "license": "LGPL-2.1-only",
+        "provides": "libseccomp.a, linked into runc; its source tarball ships in the kit (vendored/libseccomp)",
+        "ref": "v2.6.1",
+        "repo": "https://github.com/seccomp/libseccomp",
+        "sha256": "501f66c667225d53791b97e1d7cf85ab764c297d04881f60f38f451c4b0ee1be"
+      },
+      {
+        "debian_package": "libc6-dev 2.36-9+deb12u14 (source package glibc 2.36-9+deb12u14)",
+        "license": "LGPL-2.1-or-later",
+        "name": "glibc",
+        "provides": "libc.a, linked statically into runc (static-pie)",
+        "ref": "2.36",
+        "repo": "https://sourceware.org/git/glibc.git",
+        "source": "Debian's glibc 2.36-9+deb12u14 source package, https://snapshot.debian.org/package/glibc/2.36-9%2Bdeb12u14/ (glibc_2.36-9+deb12u14.dsc, glibc_2.36.orig.tar.xz, glibc_2.36-9+deb12u14.debian.tar.xz); its libc.a is in the pinned builder image golang:1.26.10-bookworm@sha256:632dff7351799a5a9954a48dc06670ade72ee44e8c351cdc0e5a57af2fea21af, which the kit carries"
+      },
+      {
+        "commit": "adc3e6b5b581638afbd194cf2e9319ecbb0151a1",
+        "license": "Apache-2.0",
+        "provides": "18 CNI plugins",
+        "ref": "v1.9.1",
+        "repo": "https://github.com/containernetworking/plugins"
+      },
+      {
+        "commit": "88d8ad9d40f82726fda53c2d271e6172b4c619c9",
+        "license": "Apache-2.0",
+        "provides": "crictl",
+        "ref": "v1.36.0",
+        "repo": "https://github.com/kubernetes-sigs/cri-tools"
+      },
+      {
+        "commit": "39b0d3dbd9a063e6fc2e26b819de566a1d33b72d",
+        "license": "Apache-2.0",
+        "provides": "kubelet.service, kubelet.env, 10-kubeadm.conf (cmd/krel/templates/latest)",
+        "ref": "master",
+        "repo": "https://github.com/kubernetes/release"
+      }
+    ],
+    "go_version_required": "1.26.8",
+    "ref": "v1.36.6",
+    "repo": "https://github.com/kubernetes/kubernetes",
+    "source_date_epoch": 1794726165,
+    "source_date_epoch_basis": "release-cut",
+    "source_date_epoch_provenance": "the time release v1.36.6-CE-scratch-r3 was cut (2026-11-15T07:02:45Z), by scripts/rerelease-agenda.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit 1b2171b110bb, dated 2026-10-27T12:02:52Z (source.commit_epoch).",
+    "vendor_committed": true
+  },
+  "version": "v1.36.6"
+}

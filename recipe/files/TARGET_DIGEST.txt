@@ -1,0 +1,13 @@
+image_manifest_digest=sha256:065e7cccc0f87c9a7b957151a66c185ab45e10dcd639fb864496b71b01db49ad
+config_digest=sha256:1d8e42e585ca53d897e97506fe47b01d6d9f6fb5ec3ed9e0def7ea8fee649f1a
+tag=readystack/kubernetesnode:v1.36.6-CE-scratch-r3
+probe_port=80
+probe_path=/
+probe_timeout=180
+probe_exec=['/usr/local/bin/kubeadm', 'version', '-o', 'short']
+verify_boot=oneshot
+verify_oneshot_arg=/usr/local/bin/kubeadm
+verify_oneshot_arg=version
+verify_oneshot_arg=-o
+verify_oneshot_arg=short
+verify_oneshot_expect=v1.36.6

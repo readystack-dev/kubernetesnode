@@ -1,0 +1,39 @@
+{
+  "bases": [
+    {
+      "digest": "sha256:79ecd0a7157c7a4cf3b281ced8465350591bf54fedab540e75374a003e1fde7e",
+      "layout": "bases/golang_1.26.11-bookworm_dc40a13b6130.oci",
+      "ref": "golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0"
+    }
+  ],
+  "engine": {
+    "archive": "toolchain/buildkit.tar",
+    "image_digest": "sha256:e0e67ea9c4bb07bdef683e29f70f3b623d1eb9c82274a9ec04e6bb0511449fb0",
+    "kind": "buildkit",
+    "tag": "moby/buildkit:v0.31.2"
+  },
+  "inputs": {
+    "context": ".",
+    "dockerfile": "Dockerfile.offline.pinned",
+    "mtime_policy": "clamp",
+    "source_date_epoch": 1794726165,
+    "tree_hash": "sha256:a59472276c3d63a03773c80331ead78682e1ba7a22b70429fa6bd40f8e89a74a"
+  },
+  "probe": {
+    "oneshot": {
+      "args": [
+        "/usr/local/bin/kubeadm",
+        "version",
+        "-o",
+        "short"
+      ],
+      "expect": "v1.36.6"
+    }
+  },
+  "schema": "readystack-rebuild-bundle/v0.1",
+  "subject": {
+    "config_digest": "sha256:1d8e42e585ca53d897e97506fe47b01d6d9f6fb5ec3ed9e0def7ea8fee649f1a",
+    "image_manifest_digest": "sha256:065e7cccc0f87c9a7b957151a66c185ab45e10dcd639fb864496b71b01db49ad",
+    "name": "docker.io/readystack/kubernetesnode:v1.36.6-CE-scratch-r3"
+  }
+}
