@@ -6,13 +6,13 @@
 
 # Kubernetes Node: ReadyStack build kit
 
-The offline build kit for the Docker image `readystack/kubernetesnode:v1.36.6-CE-scratch-r3`. It holds what the image is built from (upstream source, base images, toolchain, pinned dependencies) and the documents, so the image can be rebuilt with no network access (`docker build --network=none`).
+The offline build kit for the Docker image `readystack/kubernetesnode:v1.36.6-CE-scratch-r4`. It holds what the image is built from (upstream source, base images, toolchain, pinned dependencies) and the documents, so the image can be rebuilt with no network access (`docker build --network=none`).
 
-- Release: [v1.36.6-CE-scratch-r3](https://github.com/readystack-dev/kubernetesnode/releases/tag/v1.36.6-CE-scratch-r3)
-- Image: [`docker.io/readystack/kubernetesnode:v1.36.6-CE-scratch-r3`](https://hub.docker.com/r/readystack/kubernetesnode/tags), manifest digest `sha256:065e7cccc0f87c9a7b957151a66c185ab45e10dcd639fb864496b71b01db49ad`
+- Release: [v1.36.6-CE-scratch-r4](https://github.com/readystack-dev/kubernetesnode/releases/tag/v1.36.6-CE-scratch-r4)
+- Image: [`docker.io/readystack/kubernetesnode:v1.36.6-CE-scratch-r4`](https://hub.docker.com/r/readystack/kubernetesnode/tags), manifest digest `sha256:0f5fb0340d9f4e44ffa77d3eff59e18c13940e3f41cb047f887e39f4debf2f7a`
 - Product page: https://readystack.dev/products/kubernetesnode
 - Source and build recipe: https://readystack.dev/products/kubernetesnode/recipe
-- Build trail: https://readystack.dev/products/kubernetesnode/trail/v1.36.6-CE-scratch-r3
+- Build trail: https://readystack.dev/products/kubernetesnode/trail/v1.36.6-CE-scratch-r4
 - Defects: this repository's Issues (defects recorded from 25 November 2026 on) and https://readystack.dev/defects.html?product=kubernetesnode
 
 ## The image
@@ -31,12 +31,12 @@ From the upstream project's own description: https://kubernetes.io/docs/concepts
 
 ## This release
 
-- Docker Scout policy grade at release: **A** (94%), graded 2026-11-17 with `docker scout policy` (CLI 1.26.0, docker-default configuration).
+- Docker Scout policy grade at release: **A** (94%), graded 2026-11-29 with `docker scout policy` (CLI 1.26.0, docker-default configuration).
   - Docker Scout counts 2 packages with copyleft licences (LGPL), 1 of them operating-system packages (it counts only packages whose licence it can read; the SBOM lists every component).
 - Signed with ReadyStack's release key (fingerprint `04daa92344a52dbc`): https://readystack.dev/keys/cosign.pub.
 - Runs as a non-root user (`65534:65534`).
 - Attestations on the image: an SPDX SBOM and SLSA provenance v1.
-- Rebuilt from this kit with network egress blocked on 2026-11-17; the rebuilt image digest is the published one.
+- Rebuilt from this kit with network egress blocked on 2026-11-29; the rebuilt image digest is the published one.
 - Base: scratch.
 
 The current grade, measured again every day, is on https://readystack.dev/products/kubernetesnode.
@@ -45,7 +45,7 @@ Kubernetes Node is distributed under its upstream licence (Apache-2.0 AND LGPL-2
 
 ## Download
 
-From the [v1.36.6-CE-scratch-r3 release](https://github.com/readystack-dev/kubernetesnode/releases/tag/v1.36.6-CE-scratch-r3): `ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r3.tar.gz` (494.0 MB), SHA-256 `e7f84bcd783f2809566639c44a46fbc1b0fe134b38c048f3d516bb9ce5ed5035`.
+From the [v1.36.6-CE-scratch-r4 release](https://github.com/readystack-dev/kubernetesnode/releases/tag/v1.36.6-CE-scratch-r4): `ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r4.tar.gz` (493.9 MB), SHA-256 `456a7205f17e2e5d472c41b424151e74a9b561ef17662d04f21c32035af329e6`.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -57,18 +57,18 @@ The rebuild statement is signed with the ReadyStack release key. Check the signa
 
 ```sh
 cosign verify-blob --key https://readystack.dev/keys/cosign.pub \
-  --bundle ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r3.rebuild.json.sigstore ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r3.rebuild.json
+  --bundle ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r4.rebuild.json.sigstore ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r4.rebuild.json
 ```
 
 Unpack with `-p` so file modes are kept, then follow the kit's own README.md and docs/REBUILD.md:
 
 ```sh
-tar -xpzf ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r3.tar.gz
-cd v1.36.6-CE-scratch-r3
+tar -xpzf ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r4.tar.gz
+cd v1.36.6-CE-scratch-r4
 less README.md docs/REBUILD.md
 ```
 
-The build trail (`ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r3.trail.json`, signed the same way, and its Markdown copy) records how this release was built and checked.
+The build trail (`ReadyStack-kubernetesnode-v1.36.6-CE-scratch-r4.trail.json`, signed the same way, and its Markdown copy) records how this release was built and checked.
 
 ## This repository
 

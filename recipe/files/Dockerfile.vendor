@@ -30,27 +30,48 @@ RUN git clone --depth 1 --branch v1.36.6 -q https://github.com/kubernetes/kubern
     test "$(git rev-parse HEAD)" = 1b2171b110bb2a2542e1322035c6583ec86eb976
 # The probe fails closed (L-A133): only "not a known dependency", or in this vendored workspace "can't resolve module
 # using the vendor directory", means the module is not in the build; any other error stops the step.
-RUN plan=""; \
-    for f in golang.org/x/net@v0.62.0 golang.org/x/crypto@v0.56.0 golang.org/x/text@v0.41.0 golang.org/x/mod@v0.40.0 \
+RUN floors="golang.org/x/net@v0.62.0 golang.org/x/crypto@v0.56.0 golang.org/x/text@v0.41.0 golang.org/x/mod@v0.40.0 \
              google.golang.org/grpc@v1.83.2 github.com/klauspost/compress@v1.20.2 \
-             go.etcd.io/etcd/api/v3@v3.6.16 go.etcd.io/etcd/client/pkg/v3@v3.6.16 go.etcd.io/etcd/client/v3@v3.6.16; do \
+             go.etcd.io/etcd/api/v3@v3.6.16 go.etcd.io/etcd/client/pkg/v3@v3.6.16 go.etcd.io/etcd/client/v3@v3.6.16 \
+             go.opentelemetry.io/otel@v1.47.0 go.opentelemetry.io/otel/metric@v1.47.0 \
+             go.opentelemetry.io/otel/trace@v1.47.0 go.opentelemetry.io/otel/sdk@v1.47.0 \
+             go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.47.0 \
+             go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.47.0"; \
+    ge() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" = "$2" ]; }; \
+    plan=""; for f in $floors; do \
       m=${f%@*}; v=${f#*@}; c=$(go list -m -f '{{.Version}}' "$m" 2>/tmp/floor-probe.err) || \
         { grep -Eq "not a known dependency|can't resolve module using the vendor directory" /tmp/floor-probe.err || \
           { cat /tmp/floor-probe.err >&2; exit 1; }; c=; }; \
       [ -n "$c" ] || { echo "floor $m: not a dependency"; continue; }; \
-      [ "$(printf '%s\n%s\n' "$c" "$v" | sort -V | tail -1)" = "$c" ] && { echo "floor $m: $c kept"; continue; }; \
+      ge "$c" "$v" && { echo "floor $m: $c kept"; continue; }; \
       echo "floor $m: $c -> $v"; plan="$plan $f"; \
     done; \
-    for f in $plan; do hack/pin-dependency.sh "${f%@*}" "${f#*@}" >/dev/null || exit 1; done; \
+    for f in $plan; do hack/pin-dependency.sh "${f%@*}" "${f#*@}" >/dev/null || { echo "pin-dependency $f failed" >&2; exit 1; }; done; \
     hack/update-vendor.sh >/tmp/update-vendor.log 2>&1 || { tail -40 /tmp/update-vendor.log; exit 1; }; \
-    for f in golang.org/x/net@v0.62.0 google.golang.org/grpc@v1.83.2 go.etcd.io/etcd/client/v3@v3.6.16; do \
-      c=$(go list -m -f '{{.Version}}' "${f%@*}") && echo "resolved ${f%@*} $c" && \
-      [ "$(printf '%s\n%s\n' "$c" "${f#*@}" | sort -V | tail -1)" = "$c" ] || { echo "${f%@*} $c is below its floor" >&2; exit 1; }; \
+    again=""; for f in $floors; do m=${f%@*}; v=${f#*@}; c=$(go list -m -f '{{.Version}}' "$m" 2>/tmp/floor-probe.err) || \
+        { grep -Eq "not a known dependency|can't resolve module using the vendor directory" /tmp/floor-probe.err || \
+          { cat /tmp/floor-probe.err >&2; exit 1; }; continue; }; \
+      ge "$c" "$v" || { echo "floor $m: $c -> $v (entered the graph with the raises)"; again="$again $f"; }; \
+    done; \
+    if [ -n "$again" ]; then \
+      for f in $again; do hack/pin-dependency.sh "${f%@*}" "${f#*@}" >/dev/null || { echo "pin-dependency $f failed" >&2; exit 1; }; done; \
+      hack/update-vendor.sh >/tmp/update-vendor.log 2>&1 || { tail -40 /tmp/update-vendor.log; exit 1; }; \
+    fi; \
+    for f in $floors; do m=${f%@*}; v=${f#*@}; c=$(go list -m -f '{{.Version}}' "$m" 2>/tmp/floor-probe.err) || \
+        { grep -Eq "not a known dependency|can't resolve module using the vendor directory" /tmp/floor-probe.err || \
+          { cat /tmp/floor-probe.err >&2; exit 1; }; echo "floor $m: not a dependency"; continue; }; \
+      ge "$c" "$v" || { echo "after update-vendor.sh $m is $c, below its floor $v" >&2; exit 1; }; echo "resolved $m $c"; \
     done && \
     chmod -R u+w _output && rm -rf _output .git
 # ^ MVS may resolve a floored module HIGHER than its floor (measured: x/net 0.61.0, x/crypto 0.58.0, x/text 0.43.0,
 #   otel 1.44.0, required by the raised grpc/etcd modules); the check is "at least the floor", and go.mod + vendor/
 #   record the exact result, so the offline build is fixed by the vendored tree.
+# ^ 2026-11-28 (chain 1250 parked at G8 on otel 1.44.0 in kubelet/kubeadm/kubectl): the list is the control-plane kits'
+#   `floors="..."` form, which release/cve_floor.py raises and extends (go-pin-list, with the strategy's dep_bumps beside
+#   it); before, the sweep saw only the single-module chains below. A raise can pull a floored module INTO the graph
+#   (measured: otel 1.47.0 brought klauspost/compress v1.18.7, which the first probe called "not a dependency"), so the
+#   floors are probed again after update-vendor.sh and any one below its floor is pinned in a second pass; then EVERY
+#   floored module the tree has is checked, not three of them.
 # ^ _output is update-vendor.sh's scratch GOPATH (a read-only module cache); vendor/ is what the build uses.
 
 # Common raise-only floor for the single-module trees below (GOWORK=off, -mod=mod): a module the source pins with a
@@ -72,7 +93,7 @@ RUN floor() { e=$(mktemp); cur=$(go list -mod=mod -m -f '{{if .Replace}}{{.Repla
       else go mod edit -require="$1@$2"; fi; } && \
     floor golang.org/x/net v0.62.0 && floor golang.org/x/crypto v0.56.0 && floor golang.org/x/text v0.41.0 && \
     floor golang.org/x/mod v0.40.0 && floor google.golang.org/grpc v1.83.2 && floor github.com/klauspost/compress v1.20.2 && \
-    floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/moby/sys/user v0.4.1 && floor go.opentelemetry.io/otel/trace v1.47.0 && \
+    floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/moby/sys/user v0.4.1 && floor go.opentelemetry.io/otel/trace v1.47.0 && floor github.com/insomniacslk/dhcp v0.0.0-20260719225207-c76316d4aa82 && floor go.opentelemetry.io/otel/sdk v1.47.0 && floor go.opentelemetry.io/otel v1.47.0 && \
     go mod tidy && go mod vendor && rm -rf .git
 
 # --- 3) runc v1.5.2, and libseccomp 2.6.1 for its static build -------------------------------------------------------
@@ -101,7 +122,7 @@ RUN floor() { e=$(mktemp); cur=$(go list -mod=mod -m -f '{{if .Replace}}{{.Repla
       rp=$(go list -mod=mod -m -f '{{if .Replace}}r{{end}}' "$1") || return 1; if [ -n "$rp" ]; then go mod edit -replace="$1=$1@$2"; \
       else go mod edit -require="$1@$2"; fi; } && \
     floor golang.org/x/net v0.62.0 && floor golang.org/x/crypto v0.56.0 && floor golang.org/x/text v0.41.0 && \
-    floor github.com/moby/sys/user v0.4.1 && floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && \
+    floor github.com/moby/sys/user v0.4.1 && floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && floor github.com/insomniacslk/dhcp v0.0.0-20260719225207-c76316d4aa82 && floor go.opentelemetry.io/otel/sdk v1.47.0 && floor go.opentelemetry.io/otel v1.47.0 && \
     go mod tidy && go mod vendor && rm -rf .git
 
 # --- 4) CNI plugins v1.9.1 ---------------------------------------------------------------------------------------------
@@ -117,7 +138,7 @@ RUN floor() { e=$(mktemp); cur=$(go list -mod=mod -m -f '{{if .Replace}}{{.Repla
       rp=$(go list -mod=mod -m -f '{{if .Replace}}r{{end}}' "$1") || return 1; if [ -n "$rp" ]; then go mod edit -replace="$1=$1@$2"; \
       else go mod edit -require="$1@$2"; fi; } && \
     floor golang.org/x/net v0.62.0 && floor golang.org/x/crypto v0.56.0 && floor golang.org/x/text v0.41.0 && \
-    floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && \
+    floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && floor github.com/insomniacslk/dhcp v0.0.0-20260719225207-c76316d4aa82 && floor go.opentelemetry.io/otel/sdk v1.47.0 && floor go.opentelemetry.io/otel v1.47.0 && \
     go mod tidy && go mod vendor && rm -rf .git
 
 # --- 5) cri-tools v1.36.0 ----------------------------------------------------------------------------------------------
@@ -133,7 +154,7 @@ RUN floor() { e=$(mktemp); cur=$(go list -mod=mod -m -f '{{if .Replace}}{{.Repla
       rp=$(go list -mod=mod -m -f '{{if .Replace}}r{{end}}' "$1") || return 1; if [ -n "$rp" ]; then go mod edit -replace="$1=$1@$2"; \
       else go mod edit -require="$1@$2"; fi; } && \
     floor golang.org/x/net v0.62.0 && floor golang.org/x/crypto v0.56.0 && floor golang.org/x/text v0.41.0 && \
-    floor golang.org/x/mod v0.40.0 && floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && \
+    floor golang.org/x/mod v0.40.0 && floor google.golang.org/grpc v1.83.2 && floor github.com/go-jose/go-jose/v4 v4.1.6 && floor github.com/klauspost/compress v1.20.2 && floor go.opentelemetry.io/otel/trace v1.47.0 && floor github.com/insomniacslk/dhcp v0.0.0-20260719225207-c76316d4aa82 && floor go.opentelemetry.io/otel/sdk v1.47.0 && floor go.opentelemetry.io/otel v1.47.0 && \
     go mod tidy && go mod vendor && rm -rf .git
 
 # --- 6) kubernetes/release: the kubelet unit and kubeadm drop-in the official packages install -------------------------

@@ -52,7 +52,7 @@ RUN P=github.com/containerd/containerd/v2 && \
 #     netgo osusergo, -w -s -buildid=). The C compiler is the pinned golang image's gcc. libpathrs (an optional Rust
 #     library in upstream's default tags) is not built: runc then uses its pure-Go path-safety code (pathrs-lite). ------
 FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS runc-build
-ARG SOURCE_DATE_EPOCH=1794726165
+ARG SOURCE_DATE_EPOCH=1795557589
 COPY static-sbom.py /usr/local/bin/static-sbom.py
 WORKDIR /seccomp
 COPY vendored/libseccomp/ /seccomp/dist/
@@ -179,7 +179,7 @@ RUN set -e; B=/tree/usr/local/bin; C=/tree/opt/cni/bin; O=/tmp/VERSIONS; \
 
 # --- the bundle: the tree + its own checksums, and the deterministic tarball of exactly that tree ----------------------
 FROM rootfs AS bundle
-ARG SOURCE_DATE_EPOCH=1794726165
+ARG SOURCE_DATE_EPOCH=1795557589
 COPY --from=verify --chown=0:0 --chmod=0644 /tmp/VERSIONS /rootfs/usr/local/share/kubernetesnode/VERSIONS
 # Tarball: names sorted, every mtime = SOURCE_DATE_EPOCH, owner 0:0 numeric, GNU format (no pax atime/ctime), gzip -n
 # (no name or time in the gzip header); GNU tar and gzip are the pinned golang image's. SHA256SUMS lists every file of the
@@ -198,7 +198,7 @@ FROM scratch AS tarball
 COPY --from=bundle /out/ /
 
 FROM scratch
-ARG SOURCE_DATE_EPOCH=1794726165
+ARG SOURCE_DATE_EPOCH=1795557589
 COPY --from=bundle /rootfs/ /
 ENV PATH=/usr/local/bin:/opt/cni/bin
 USER 65534:65534
@@ -207,7 +207,7 @@ CMD ["/usr/local/bin/kubeadm", "version", "-o", "short"]
 # the set a generated kit carries (gen_dockerfile.label_lines). Written by scripts/kit_migrations.py;
 # scripts/retarget.py re-renders it with every retarget. Never edit it by hand.
 LABEL org.opencontainers.image.title="Kubernetes Node"
-LABEL org.opencontainers.image.version="v1.36.6-CE-scratch-r3"
+LABEL org.opencontainers.image.version="v1.36.6-CE-scratch-r4"
 LABEL org.opencontainers.image.licenses="Apache-2.0 AND LGPL-2.1-only AND LGPL-2.1-or-later"
 LABEL org.opencontainers.image.source="https://github.com/kubernetes/kubernetes"
 LABEL org.opencontainers.image.vendor="ReadyStack.dev"

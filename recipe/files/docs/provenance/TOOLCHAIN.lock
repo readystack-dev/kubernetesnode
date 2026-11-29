@@ -2,7 +2,7 @@
   "apt_refresh": [],
   "binaries_from_source": [
     {
-      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-24T21:59:49Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-24T21:59:49Z",
       "main_pkg": "./cmd/kubelet",
       "name": "kubelet",
       "out_path": "/usr/local/bin/kubelet",
@@ -10,7 +10,7 @@
       "verify_subcmd": "--version"
     },
     {
-      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-24T21:59:49Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-24T21:59:49Z",
       "main_pkg": "./cmd/kubeadm",
       "name": "kubeadm",
       "out_path": "/usr/local/bin/kubeadm",
@@ -18,7 +18,7 @@
       "verify_subcmd": "version -o short"
     },
     {
-      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-15T07:02:45Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-15T07:02:45Z",
+      "ldflags": "-s -w -X k8s.io/client-go/pkg/version.gitVersion=@VERSION@ -X k8s.io/client-go/pkg/version.gitCommit=@COMMIT@ -X k8s.io/client-go/pkg/version.gitTreeState=clean -X k8s.io/client-go/pkg/version.gitMajor=1 -X k8s.io/client-go/pkg/version.gitMinor=36 -X k8s.io/client-go/pkg/version.buildDate=2026-11-24T21:59:49Z -X k8s.io/component-base/version.gitVersion=@VERSION@ -X k8s.io/component-base/version.gitCommit=@COMMIT@ -X k8s.io/component-base/version.gitTreeState=clean -X k8s.io/component-base/version.gitMajor=1 -X k8s.io/component-base/version.gitMinor=36 -X k8s.io/component-base/version.buildDate=2026-11-24T21:59:49Z",
       "main_pkg": "./cmd/kubectl",
       "name": "kubectl",
       "out_path": "/usr/local/bin/kubectl",
@@ -27,7 +27,7 @@
     }
   ],
   "build_method": "source-rebuild-go",
-  "chain_id": 1097,
+  "chain_id": 1250,
   "dep_bumps": [
     {
       "module": "golang.org/x/net",
@@ -83,6 +83,36 @@
       "module": "github.com/moby/sys/user",
       "to": "v0.4.1",
       "why": "runc v1.5.2 and containerd v2.3.7 pin 0.4.0: medium fixable CVE-2026-61801, fixed in 0.4.1."
+    },
+    {
+      "module": "go.opentelemetry.io/otel/sdk",
+      "to": "v1.47.0",
+      "why": "GHSA-q7gw-24fr-5p69 (medium, fixed in 1.47.0): ReadyStack's G8 scan of chain 1250 (internal-v1.36.6-CE-scratch-r4, 2026-11-25, grype 0.120.1) and the daily scan of the live v1.36.6-CE-scratch-r3 (2026-11-28, grype DB 2026-11-27) found go.opentelemetry.io/otel/sdk v1.44.0 in containerd, crictl and kubelet. The 2026-11-15 otel/trace floor moved otel/trace and otel in containerd and crictl but not otel/sdk, a module of its own. Mirrored in the Kubernetes tree and the containerd, runc, CNI and cri-tools trees of product-kits/kubernetesnode/build/Dockerfile.vendor (a no-op where the tree does not link it)."
+    },
+    {
+      "module": "go.opentelemetry.io/otel",
+      "to": "v1.47.0",
+      "why": "GO-2026-6975 (medium, fixed in 1.47.0): ReadyStack's G8 scan of chain 1250 (internal-v1.36.6-CE-scratch-r4, 2026-11-25, grype 0.120.1) and the daily scan of the live v1.36.6-CE-scratch-r3 (2026-11-28, grype DB 2026-11-27) found go.opentelemetry.io/otel v1.44.0 in kubelet, kubeadm and kubectl: the Kubernetes tree had no otel floor (release/cve_floor.py did not see its pin list until 2026-11-28). OpenTelemetry-Go releases these modules together; the Kubernetes tree raises the family as one version, as the control-plane kits do."
+    },
+    {
+      "module": "go.opentelemetry.io/otel/trace",
+      "to": "v1.47.0",
+      "why": "GHSA-q7gw-24fr-5p69 (medium, fixed in 1.47.0): ReadyStack's G8 scan of chain 1250 (internal-v1.36.6-CE-scratch-r4, 2026-11-25, grype 0.120.1) and the daily scan of the live v1.36.6-CE-scratch-r3 (2026-11-28, grype DB 2026-11-27) found go.opentelemetry.io/otel/trace v1.44.0 in kubelet, kubeadm and kubectl; the single-module trees floor it since 2026-11-15, the Kubernetes tree from 2026-11-28."
+    },
+    {
+      "module": "go.opentelemetry.io/otel/metric",
+      "to": "v1.47.0",
+      "why": "moves with go.opentelemetry.io/otel v1.47.0 in the Kubernetes tree: OpenTelemetry-Go releases these modules together; the Kubernetes tree raises the family as one version, as the control-plane kits do."
+    },
+    {
+      "module": "go.opentelemetry.io/otel/exporters/otlp/otlptrace",
+      "to": "v1.47.0",
+      "why": "moves with go.opentelemetry.io/otel/sdk v1.47.0 in the Kubernetes tree (OpenTelemetry-Go releases these modules together; the Kubernetes tree raises the family as one version, as the control-plane kits do); also clears GHSA-8wmf-6v46-5gfg (low, fixed in 1.45.0) in kubelet's v1.40.0."
+    },
+    {
+      "module": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc",
+      "to": "v1.47.0",
+      "why": "moves with go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0 in the Kubernetes tree (OpenTelemetry-Go releases these modules together; the Kubernetes tree raises the family as one version, as the control-plane kits do); also clears GHSA-8wmf-6v46-5gfg (low, fixed in 1.45.0) in kubelet's v1.40.0."
     }
   ],
   "expected_residuals": [],
@@ -169,9 +199,9 @@
     "go_version_required": "1.26.8",
     "ref": "v1.36.6",
     "repo": "https://github.com/kubernetes/kubernetes",
-    "source_date_epoch": 1794726165,
+    "source_date_epoch": 1795557589,
     "source_date_epoch_basis": "release-cut",
-    "source_date_epoch_provenance": "the time release v1.36.6-CE-scratch-r3 was cut (2026-11-15T07:02:45Z), by scripts/rerelease-agenda.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit 1b2171b110bb, dated 2026-10-27T12:02:52Z (source.commit_epoch).",
+    "source_date_epoch_provenance": "the time release v1.36.6-CE-scratch-r4 was cut (2026-11-24T21:59:49Z), by scripts/rerelease-agenda.py: ReadyStack dates an image by when its release was packaged (owner 2026-11-10), recorded here once and used by every rebuild of the release; it builds upstream commit 1b2171b110bb, dated 2026-10-27T12:02:52Z (source.commit_epoch).",
     "vendor_committed": true
   },
   "version": "v1.36.6"

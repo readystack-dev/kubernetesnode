@@ -1,6 +1,6 @@
-image_manifest_digest=sha256:065e7cccc0f87c9a7b957151a66c185ab45e10dcd639fb864496b71b01db49ad
-config_digest=sha256:1d8e42e585ca53d897e97506fe47b01d6d9f6fb5ec3ed9e0def7ea8fee649f1a
-tag=readystack/kubernetesnode:v1.36.6-CE-scratch-r3
+image_manifest_digest=sha256:0f5fb0340d9f4e44ffa77d3eff59e18c13940e3f41cb047f887e39f4debf2f7a
+config_digest=sha256:b6714df490910ccb5c0150f7c837658dacb5c43797f56cb111c77ed99363e6b3
+tag=readystack/kubernetesnode:v1.36.6-CE-scratch-r4
 probe_port=80
 probe_path=/
 probe_timeout=180
